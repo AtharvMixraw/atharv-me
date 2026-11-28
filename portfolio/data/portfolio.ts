@@ -3,7 +3,7 @@ export type Project = {
   domain: string;
   description: string;
   technologies: string[];
-  link: string; // GitHub link
+  link?: string; // GitHub link
   liveLink?: string; // Optional live demo link
 };
 
@@ -25,7 +25,7 @@ export type Blog = {
 
 export const profile = {
   name: "Atharv Mishra",
-  tagline: "Building reliable backend systems at AppsForBharat. Mostly working with Go, infra, APIs, and whatever breaks in production.",
+  tagline: "Software Development Engineer I at AppsForBharat, building reliable backend systems with Go, infrastructure, APIs, and observability.",
   phone: "+91-8115212599",
   email: "atharvmishra339@gmail.com",
   links: {
@@ -35,7 +35,7 @@ export const profile = {
     medium: "https://medium.com/@antilogatharv",
   },
   education:
-    "B.Tech in Computer Science and Engineering (GPA: 8.1/10), Indian Institute of Information Technology, Kottayam (2022-2026)",
+    "B.Tech in Computer Science and Engineering (GPA: 8.06/10), Indian Institute of Information Technology, Kottayam (2022-2026)",
 };
 
 export const skills = {
@@ -47,6 +47,21 @@ export const skills = {
 };
 
 export const projects: Project[] = [
+  {
+    title: "Devo Intel",
+    domain: "Product Review & AI Systems",
+    description:
+      "Go and Next.js platform that reviews PRDs, PDFs, and screenshots through eight parallel LLM reviewer personas, combining risks and recommendations into a ship-readiness score.",
+    technologies: ["Go", "Next.js", "LLMs", "Docker"],
+    liveLink: "https://devo-intel.vercel.app",
+  },
+  {
+    title: "Class-Reminder WhatsApp Bot",
+    domain: "Automation & Messaging",
+    description:
+      "Conversational WhatsApp bot for managing class schedules with webhook handling, natural-language parsing, SQLite persistence, and reminders five minutes before class.",
+    technologies: ["Go", "Twilio", "SQLite", "Webhooks"],
+  },
   {
     title: "HELIOS",
     domain: "Distributed Systems & Scientific Computing",
@@ -111,13 +126,26 @@ export const projects: Project[] = [
 export const experience: ExperienceItem[] = [
   {
     company: "AppsForBharat",
+    role: "Software Development Engineer I",
+    location: "Bengaluru, India",
+    duration: "Jul 2026 – Present",
+    points: [
+      "Owned a new CMS for client-side content requests, replacing a legacy approach with a cleaner architecture.",
+      "Designed Casbin-based authentication and granular role-based access control across user hierarchies.",
+      "Added OpenTelemetry instrumentation across microservices and exported traces to New Relic.",
+      "Improved caching strategies across repositories to reduce P99 latency and database load on read-heavy paths.",
+      "Improved Genie AI reliability through LLM thinking-budget and timeout tuning, and introduced multi-stage Docker builds.",
+    ],
+  },
+  {
+    company: "AppsForBharat",
     role: "Software Engineering Intern",
     location: "Bengaluru, India",
-    duration: "Jan 2026 – Present",
+    duration: "Jan 2026 – Jul 2026",
     points: [
-      "Architected RBAC with Casbin for secure admin operations across user hierarchies.",
-      "Engineered digital inventory management with full CRUD lifecycle automation.",
-      "Optimized subscriptions data path via indexing and query restructuring.",
+      "Built inventory-management CRUD APIs to automate subscription lifecycle and asset provisioning.",
+      "Wrote unit and integration tests across Go microservices, reaching more than 80% code coverage.",
+      "Added an integration-test stage to Jenkins CI/CD so regressions stop the build earlier.",
     ],
   },
   {
@@ -151,6 +179,27 @@ export type Achievement = {
   meta?: string;
   link?: string;
 };
+
+export type Highlight = {
+  label: string;
+  title: string;
+  description: string;
+};
+
+export const highlights: Highlight[] = [
+  {
+    label: "FIELD WORK · UJJAIN",
+    title: "Live-streaming operations and device monitoring",
+    description:
+      "Visited Ujjain for a Srimandir app live-streaming field audit, speaking with operators and hub managers to understand real ground conditions. Built a lightweight Windows monitoring agent for CPU, memory, and network usage, connected to Prometheus with a Grafana dashboard.",
+  },
+  {
+    label: "ENGINEERING INTERESTS",
+    title: "Backend systems that work in the real world",
+    description:
+      "Interested in Go, concurrency, APIs, databases, caching, distributed systems, observability, and using AI where it solves a concrete workflow problem.",
+  },
+];
 
 export const achievements: Achievement[] = [
   {

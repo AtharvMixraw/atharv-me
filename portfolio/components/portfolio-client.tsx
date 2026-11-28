@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { achievements, blogs, experience, profile, projects, skills } from "@/data/portfolio";
+import { achievements, blogs, experience, highlights, profile, projects, skills } from "@/data/portfolio";
 import { ScrollAnimations } from "./scroll-animations";
-import dpImage from "@/assests/dp.png";
+import dpImage from "@/assets/dp.png";
+import { AvatarAssistant } from "./avatar-assistant";
 
 const sectionIds = ["home", "work", "logic", "log", "connect"] as const;
 
@@ -58,6 +59,7 @@ export function PortfolioClient() {
   return (
     <>
       <ScrollAnimations />
+      <AvatarAssistant />
       <header className="top-nav glass">
         <div className="top-brand">
           <button className="top-avatar-button" onClick={openDpPreview} aria-label="Open profile photo preview">
@@ -129,9 +131,7 @@ export function PortfolioClient() {
                   ))}
                 </div>
                 <div className="flex gap-2 mt-2">
-                  <a href={project.link} target="_blank" rel="noreferrer" className="link-btn">
-                    GITHUB ↗
-                  </a>
+                  {project.link && <a href={project.link} target="_blank" rel="noreferrer" className="link-btn">GITHUB ↗</a>}
                   {project.liveLink && (
                     <a href={project.liveLink} target="_blank" rel="noreferrer" className="link-btn">
                       LIVE ↗
@@ -197,6 +197,22 @@ export function PortfolioClient() {
                   </div>
                 </div>
               </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="section" data-reveal>
+          <div className="section-head">
+            <h2>HIGHLIGHTS</h2>
+            <p className="mono muted">FIELD NOTES · ENGINEERING INTERESTS</p>
+          </div>
+          <div className="project-grid">
+            {highlights.map((highlight) => (
+              <article className="card glass" key={highlight.title}>
+                <p className="mono accent">{highlight.label}</p>
+                <h3>{highlight.title}</h3>
+                <p className="muted">{highlight.description}</p>
+              </article>
             ))}
           </div>
         </section>
