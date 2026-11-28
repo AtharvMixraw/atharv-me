@@ -1,14 +1,57 @@
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
+import { createHash } from "node:crypto";
+import { Redis } from "@upstash/redis";
+import { Ratelimit } from "@upstash/ratelimit";
 import { profile, projects, experience, skills, achievements, blogs, highlights } from "@/data/portfolio";
 
 const fallback = "Bro, I can’t really answer that here — hit me on X: https://x.com/AtharvMixraw";
 const portfolioContext = JSON.stringify({ profile, projects, experience, skills, achievements, highlights, blogs });
+const redis = Redis.fromEnv();
+const browserRatelimit = new Ratelimit({
+  redis,
+  limiter: Ratelimit.fixedWindow(5, "24 h"),
+  analytics: true,
+  prefix: "avatar-browser",
+});
+const ipRatelimit = new Ratelimit({
+  redis,
+  limiter: Ratelimit.fixedWindow(30, "24 h"),
+  analytics: true,
+  prefix: "avatar-ip",
+});
+
+const limitMessage = "I’ve reached my chat limit for this session. You can continue the conversation with me on X: https://x.com/AtharvMixraw";
 
 export async function POST(request: Request) {
   const key = process.env.SARVAM_API_KEY;
   if (!key) return NextResponse.json({ error: "Assistant is not configured yet." }, { status: 500 });
   const { question } = await request.json();
   if (typeof question !== "string" || !question.trim() || question.length > 500) return NextResponse.json({ error: "Please ask a short question." }, { status: 400 });
+
+  const cookieStore = await cookies();
+  let visitorId = cookieStore.get("avatar_visitor")?.value;
+  if (!visitorId) {
+    visitorId = crypto.randomUUID();
+    cookieStore.set("avatar_visitor", visitorId, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: 60 * 60 * 24,
+      path: "/",
+    });
+  }
+
+  const forwardedFor = request.headers.get("x-forwarded-for");
+  const ip = forwardedFor?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "unknown";
+  const ipHash = createHash("sha256").update(ip).digest("hex");
+  const [browserLimit, ipLimit] = await Promise.all([
+    browserRatelimit.limit(`visitor:${visitorId}`),
+    ipRatelimit.limit(`address:${ipHash}`),
+  ]);
+  if (!browserLimit.success || !ipLimit.success) {
+    return NextResponse.json({ answer: limitMessage, audio: null, limitReached: true });
+  }
 
   const chatResponse = await fetch("https://api.sarvam.ai/v1/chat/completions", {
     method: "POST",
