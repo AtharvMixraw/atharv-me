@@ -45,10 +45,17 @@ export async function POST(request: Request) {
   const forwardedFor = request.headers.get("x-forwarded-for");
   const ip = forwardedFor?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "unknown";
   const ipHash = createHash("sha256").update(ip).digest("hex");
-  const [browserLimit, ipLimit] = await Promise.all([
-    browserRatelimit.limit(`visitor:${visitorId}`),
-    ipRatelimit.limit(`address:${ipHash}`),
-  ]);
+  let browserLimit;
+  let ipLimit;
+  try {
+    [browserLimit, ipLimit] = await Promise.all([
+      browserRatelimit.limit(`visitor:${visitorId}`),
+      ipRatelimit.limit(`address:${ipHash}`),
+    ]);
+  } catch (error) {
+    console.error("Avatar rate-limit error:", error);
+    return NextResponse.json({ error: "The assistant is temporarily unavailable. Please try again in a moment." }, { status: 503 });
+  }
   if (!browserLimit.success || !ipLimit.success) {
     return NextResponse.json({ answer: limitMessage, audio: null, limitReached: true });
   }

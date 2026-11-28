@@ -52,9 +52,16 @@ export function AvatarAssistant() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ question }),
       });
-      const data = await response.json();
+      const raw = await response.text();
+      let data: { answer?: string; audio?: string; error?: string } = {};
+      try {
+        data = raw ? JSON.parse(raw) : {};
+      } catch {
+        throw new Error("The assistant is temporarily unavailable. Please try again in a moment.");
+      }
       if (!response.ok) throw new Error(data.error || "Unable to answer right now.");
-      setMessages((current) => [...current, { role: "assistant", content: data.answer }]);
+      const answer = data.answer || "The assistant is temporarily unavailable. Please try again in a moment.";
+      setMessages((current) => [...current, { role: "assistant", content: answer }]);
       await playVoice(data.audio);
     } catch (error) {
       setMessages((current) => [...current, { role: "assistant", content: error instanceof Error ? error.message : "I’m offline right now — hit me on X." }]);
